@@ -31,8 +31,8 @@ jobs:
                   applicationId = "com.example.wifitile"
                   minSdk = 24
                   targetSdk = 34
-                  versionCode = 2
-                  versionName = "1.1"
+                  versionCode = 3
+                  versionName = "1.2"
               }
 
               buildTypes {
@@ -74,6 +74,15 @@ jobs:
                       </intent-filter>
                   </activity>
 
+                  <activity
+                      android:name=".WifiSettingsActivity"
+                      android:exported="true"
+                      android:theme="@android:style/Theme.NoDisplay">
+                      <intent-filter>
+                          <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+                      </intent-filter>
+                  </activity>
+
                   <service
                       android:name=".WifiTileService"
                       android:exported="true"
@@ -104,6 +113,26 @@ jobs:
                       setPadding(48, 96, 48, 48)
                   }
                   setContentView(tv)
+              }
+          }
+          EOF_FILE
+          mkdir -p "WifiTile/$(dirname app/src/main/java/com/example/wifitile/WifiSettingsActivity.kt)"
+          cat > WifiTile/app/src/main/java/com/example/wifitile/WifiSettingsActivity.kt <<'EOF_FILE'
+          package com.example.wifitile
+
+          import android.app.Activity
+          import android.content.Intent
+          import android.os.Bundle
+          import android.provider.Settings
+
+          // Dibuka saat tile ditekan lama (QS_TILE_PREFERENCES).
+          class WifiSettingsActivity : Activity() {
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  startActivity(
+                      Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                  )
+                  finish()
               }
           }
           EOF_FILE
@@ -199,7 +228,7 @@ jobs:
           <resources>
               <string name="app_name">Wifi Tile</string>
               <string name="tile_label">Wi-Fi</string>
-              <string name="main_help">Tarik panel Pengaturan Cepat, ketuk ikon pensil (edit), lalu seret tile \"Wi-Fi\" ke daftar tombol aktif. Ketuk tile untuk membuka daftar jaringan Wi-Fi.</string>
+              <string name="main_help">Tarik panel Pengaturan Cepat, ketuk ikon pensil (edit), lalu seret tile \"Wi-Fi\" ke daftar tombol aktif. Ketuk tile untuk membuka daftar jaringan Wi-Fi, tekan lama untuk membuka pengaturan Wi-Fi.</string>
           </resources>
           EOF_FILE
           mkdir -p "WifiTile/$(dirname build.gradle.kts)"
@@ -242,3 +271,4 @@ jobs:
         with:
           name: WifiTile-apk
           path: WifiTile/app/build/outputs/apk/debug/app-debug.apk
+          
