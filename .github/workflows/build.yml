@@ -16,7 +16,15 @@ jobs:
         with:
           gradle-version: 8.5
       - name: Ekstrak project
-        run: unzip -o WifiTile.zip
+        run: |
+          ls -la
+          ZIP=$(find . -maxdepth 1 -iname '*.zip' | head -n 1)
+          if [ -z "$ZIP" ]; then
+            echo "Tidak ada file zip di repo. Unggah WifiTile.zip dulu."
+            exit 1
+          fi
+          unzip -o "$ZIP"
+          ls -la
       - name: Build
         run: gradle assembleDebug
         working-directory: WifiTile
